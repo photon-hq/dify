@@ -1,13 +1,11 @@
 """Photon API access through Photon's official client."""
 
-import hashlib
-import json
 from collections.abc import Generator
 from typing import Any
 
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
-from photon_api import ApiError, Photon, TransportError
+from photon_api import ApiError, Photon, TransportError, UploadFile
 from photon_api import PhotonError as ClientError
 from photon_api.rpc_generated import (
     CreateOrGetSpaceInput,
@@ -136,23 +134,5 @@ class PhotonClient:
     def upload_attachment(
         self, data: bytes, content_type: str, filename: str | None, idempotency: str
     ) -> dict[str, Any]:
-        # The upload takes one multipart/related body: a JSON declaration, then the file.
-        boundary = "photon-" + hashlib.sha256(idempotency.encode()).hexdigest()[:32]
-        declaration = json.dumps(
-            {
-                "contentType": content_type,
-                "sizeBytes": len(data),
-                **({"filename": filename} if filename else {}),
-            }
-        )
-        head = (
-            f"--{boundary}\r\ncontent-type: application/json\r\n\r\n{declaration}\r\n"
-            f"--{boundary}\r\ncontent-type: {content_type}\r\n\r\n"
-        )
-        body = head.encode() + data + f"\r\n--{boundary}--\r\n".encode()
-        headers = {
-            "content-type": f"multipart/related; boundary={boundary}",
-            "content-length": str(len(body)),
-            "idempotency-key": idempotency,
-        }
-        return self.call("upload_attachment", headers=headers, body=body)
+        file = UploadFile(data=data, content_type=content_type, filename=filename)
+        return self.call("upload_attachment", headers={"idempotency-key": idempotency}, body=file)
