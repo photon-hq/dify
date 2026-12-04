@@ -83,6 +83,7 @@ class TriggerTests(unittest.TestCase):
         self.assertEqual(f"{request.url.scheme}://{request.url.host}", "https://api.photon.codes")
         self.assertTrue(request.url.path.startswith(f"/v1/projects/{PROJECT}/webhooks/"))
         self.assertEqual(request.headers["Authorization"], "Bearer " + KEY)
+        self.assertEqual(request.headers.get_list("Photon-Version"), ["2026-07-01"])
         request.read()
         self.calls.append(request)
         self.assertTrue(self.responses, "Unexpected additional HTTP request")
