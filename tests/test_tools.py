@@ -251,7 +251,7 @@ class ToolTests(unittest.TestCase):
             json.loads(declaration.split(b"\r\n\r\n", 1)[1]),
             {"contentType": "image/png", "sizeBytes": len(PNG), "filename": "photo.png"},
         )
-        self.assertEqual(data, b"\r\ncontent-type: image/png\r\n\r\n" + PNG + b"\r\n")
+        self.assertEqual(data, b"\r\nContent-Type: image/png\r\n\r\n" + PNG + b"\r\n")
         self.assertEqual(
             self.body(),
             {
@@ -599,6 +599,11 @@ class ToolTests(unittest.TestCase):
             with self.subTest(content=item["content"]["type"]):
                 self.queue(item)
                 self.assertEqual(self.invoke("get_message", {"message_id": MESSAGE}), item)
+
+    def test_a_message_the_client_does_not_model_is_returned_as_photon_sends_it(self):
+        poll = message("received", content={"type": "poll", "question": "Lunch?"})
+        self.queue(poll)
+        self.assertEqual(self.invoke("get_message", {"message_id": MESSAGE}), poll)
 
     def test_get_user_returns_photons_user(self):
         self.queue(user(OTHER_SENDER, "human", "+14155550199"))
