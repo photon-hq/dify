@@ -57,6 +57,7 @@ The plugin makes HTTPS requests to Photon at `api.photon.codes` to check the key
 - Only received messages start workflows; delivery status and other Photon events do not.
 - A subscription receives every `message.received` of the project. To handle only some, use the event's parameters, or branch on `receivedBy.id` in the workflow to handle one line.
 - The subscription keeps the signing secret Photon returned when it was created. If the destination's secret is rotated in Photon, deliveries fail the check once the old secret expires; delete and recreate the subscription instead.
+- Photon returns the signing secret only in the response that creates the destination. If that response is lost and the retried request gets Photon's replay, which has no secret, the plugin deletes the destination and creating the subscription fails; create it again.
 - If Photon cannot be reached when a subscription is deleted, Dify still deletes the subscription, and its webhook destination stays in Photon; delete it there.
 
 ## Privacy

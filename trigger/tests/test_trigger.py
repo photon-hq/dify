@@ -255,6 +255,41 @@ class TriggerTests(unittest.TestCase):
             "Photon API HTTP 422 (VALIDATION_FAILED): url: must be an HTTPS URL",
         )
 
+    def test_a_replayed_creation_without_its_secret_deletes_the_destination(self):
+        self.problem(503, "SERVICE_UNAVAILABLE", detail="Try again")
+        self.queue({"destination": destination(), "signingSecret": None}, status=201)
+        self.queue(destination(deletedAt="2026-10-22T00:01:00.000Z"))
+        with self.assertRaises(SubscriptionError) as raised:
+            self.constructor(CREDENTIALS).create_subscription(
+                ENDPOINT, {}, CREDENTIALS, CredentialType.API_KEY
+            )
+        create, retry, delete = self.calls
+        self.assertEqual(create.headers["Idempotency-Key"], retry.headers["Idempotency-Key"])
+        self.assertEqual(
+            (delete.method, delete.url.path),
+            ("DELETE", f"/v1/projects/{PROJECT}/webhooks/destinations/{DESTINATION}"),
+        )
+        self.assertEqual(
+            str(raised.exception),
+            "Photon created the webhook destination but did not return its signing secret, "
+            "so the plugin deleted it. Create the subscription again.",
+        )
+
+    def test_a_destination_without_its_secret_that_cannot_be_deleted_is_named(self):
+        self.queue({"destination": destination(), "signingSecret": None}, status=201)
+        self.problem(403, "FORBIDDEN", detail="Missing permission")
+        with self.assertRaises(SubscriptionError) as raised:
+            self.constructor(CREDENTIALS).create_subscription(
+                ENDPOINT, {}, CREDENTIALS, CredentialType.API_KEY
+            )
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(
+            str(raised.exception),
+            "Photon created the webhook destination but did not return its signing secret. "
+            f"Delete destination {DESTINATION} in Photon, then create the subscription again. "
+            "Deleting it failed: Photon API HTTP 403 (FORBIDDEN): Missing permission",
+        )
+
     def test_unsubscribing_deletes_the_destination(self):
         self.queue(destination(deletedAt="2026-10-22T00:01:00.000Z"))
         result = self.constructor(CREDENTIALS).delete_subscription(
