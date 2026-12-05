@@ -22,7 +22,7 @@ class CreateOrGetSpaceTool(Tool):
             key = str(uuid4())
         body = {"platform": tool_parameters.get("platform"), "participantIds": participants}
         try:
-            result = client.call("create_or_get_space", headers={"idempotency-key": key}, body=body)
+            result = client.call("create_or_get_space", headers={"Idempotency-Key": key}, body=body)
         except PhotonError as error:
             reason = str(error)
             if isinstance(error, UnknownOutcome):

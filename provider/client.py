@@ -135,4 +135,4 @@ class PhotonClient:
         self, data: bytes, content_type: str, filename: str | None, idempotency: str
     ) -> dict[str, Any]:
         file = UploadFile(data=data, content_type=content_type, filename=filename)
-        return self.call("upload_attachment", headers={"idempotency-key": idempotency}, body=file)
+        return self.call("upload_attachment", headers={"Idempotency-Key": idempotency}, body=file)
