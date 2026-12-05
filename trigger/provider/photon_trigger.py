@@ -82,6 +82,20 @@ def call(credentials: Mapping[str, Any], operation: str, **parts: Any) -> dict[s
     return result.model_dump(mode="json")
 
 
+def discard_destination(credentials: Mapping[str, Any], destination_id: str) -> str:
+    """Delete a destination Photon created without returning its signing secret, as it does when
+    it replays a retried creation, and say what the user should do."""
+    missing = "Photon created the webhook destination but did not return its signing secret"
+    try:
+        call(credentials, "delete_webhook_destination", path={"destinationId": destination_id})
+    except PhotonError as error:
+        return (
+            f"{missing}. Delete destination {destination_id} in Photon, then create the "
+            f"subscription again. Deleting it failed: {error}"
+        )
+    return f"{missing}, so the plugin deleted it. Create the subscription again."
+
+
 def verify_signature(request: Request, secret: str, now: float) -> None:
     """Check a delivery's Standard Webhooks signature and timestamp, as Photon signs them."""
     key = base64.b64decode(secret.removeprefix("whsec_"))
@@ -150,11 +164,17 @@ class PhotonSubscriptionConstructor(TriggerSubscriptionConstructor):
             )
         except PhotonError as error:
             raise SubscriptionError(str(error), error_code="CREATE_DESTINATION_FAILED") from None
+        destination_id = created["destination"]["destinationId"]
+        if not created["signingSecret"]:
+            raise SubscriptionError(
+                discard_destination(credentials, destination_id),
+                error_code="CREATE_DESTINATION_FAILED",
+            )
         return Subscription(
             endpoint=endpoint,
             parameters=parameters,
             properties={
-                "destination_id": created["destination"]["destinationId"],
+                "destination_id": destination_id,
                 "signing_secret": created["signingSecret"],
             },
         )

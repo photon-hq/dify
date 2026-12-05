@@ -46,7 +46,7 @@ def send_reply(settings: Mapping, project_id: str, message: dict[str, Any], text
         SendMessageInput.model_validate(
             {
                 "path": {"id": project_id},
-                "headers": {"idempotency-key": f"{message['id']}.reply"},
+                "headers": {"Idempotency-Key": f"{message['id']}.reply"},
                 "body": {
                     "spaceId": message["space"]["id"],
                     "senderId": message["receivedBy"]["id"],
