@@ -68,7 +68,7 @@ class SendMessageTool(Tool):
                 )
                 parts.append({"type": "attachment", "attachmentId": attachment["id"]})
             body["content"] = parts[0] if len(parts) == 1 else {"type": "group", "parts": parts}
-            result = client.call("send_message", headers={"idempotency-key": key}, body=body)
+            result = client.call("send_message", headers={"Idempotency-Key": key}, body=body)
         except PhotonError as error:
             reason = str(error)
             if isinstance(error, UnknownOutcome):
