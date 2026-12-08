@@ -7,6 +7,7 @@ import json
 import re
 import time
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 from dify_plugin import Endpoint
@@ -15,6 +16,11 @@ from photon_api.rpc_generated import SendMessageInput
 from werkzeug import Request, Response
 
 ORIGIN = "https://api.photon.codes"
+PLUGIN_VERSION = re.search(
+    r"^version:\s*(\S+)",
+    (Path(__file__).resolve().parents[1] / "manifest.yaml").read_text(encoding="utf-8"),
+    re.MULTILINE,
+).group(1)
 TOLERANCE_SECONDS = 300
 
 
@@ -41,6 +47,7 @@ def send_reply(settings: Mapping, project_id: str, message: dict[str, Any], text
     photon = Photon(
         base_url=ORIGIN,
         headers={"Authorization": f"Bearer {settings['api_key']}"},
+        user_agent=f"photon-dify-bot/{PLUGIN_VERSION}",
     )
     photon.projects.send_message(
         SendMessageInput.model_validate(

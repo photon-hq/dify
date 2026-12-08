@@ -2,11 +2,14 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import httpx
+import yaml
 from dify_plugin import DifyPluginEnv
 from dify_plugin.core.entities.invocation import InvokeType
 from dify_plugin.core.entities.plugin.request import EndpointInvokeRequest
@@ -36,6 +39,9 @@ from fixtures import (
 )
 from werkzeug import Request
 from werkzeug.test import EnvironBuilder
+
+VERSION = yaml.safe_load(Path("manifest.yaml").read_text())["version"]
+USER_AGENT = rf"^photon-dify-bot/{re.escape(VERSION)} photon-api-python/"
 
 
 def request(body, headers):
@@ -79,6 +85,7 @@ class BotTests(unittest.TestCase):
         self.assertEqual(request.url.path, f"/v1/projects/{PROJECT}/messages")
         self.assertEqual(request.headers["Authorization"], "Bearer " + KEY)
         self.assertEqual(request.headers.get_list("Photon-Version"), ["2026-07-01"])
+        self.assertRegex(request.headers["User-Agent"], USER_AGENT)
         request.read()
         self.calls.append(request)
         self.assertTrue(self.responses, "Unexpected additional HTTP request")

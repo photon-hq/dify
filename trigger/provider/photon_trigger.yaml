@@ -33,7 +33,7 @@ subscription_constructor:
       placeholder:
         en_US: Photon API key
         zh_Hans: Photon API 密钥
-      url: https://photon.codes
+      url: https://photon.codes/?utm_source=dify&utm_medium=integration&utm_campaign=credential_setup
     project_id:
       type: text-input
       required: true
@@ -46,7 +46,7 @@ subscription_constructor:
       placeholder:
         en_US: Photon project ID
         zh_Hans: Photon 项目 ID
-      url: https://photon.codes
+      url: https://photon.codes/?utm_source=dify&utm_medium=integration&utm_campaign=credential_setup
 events:
 - events/message_received/message_received.yaml
 extra:
