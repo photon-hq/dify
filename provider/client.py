@@ -1,6 +1,8 @@
 """Photon API access through Photon's official client."""
 
+import re
 from collections.abc import Generator
+from pathlib import Path
 from typing import Any
 
 from dify_plugin import Tool
@@ -22,6 +24,11 @@ from photon_api.rpc_generated import (
 from pydantic import ValidationError
 
 ORIGIN = "https://api.photon.codes"
+PLUGIN_VERSION = re.search(
+    r"^version:\s*(\S+)",
+    (Path(__file__).resolve().parents[1] / "manifest.yaml").read_text(encoding="utf-8"),
+    re.MULTILINE,
+).group(1)
 SEND_TYPES = ("text", "attachment")
 TEXT_FORMATS = ("plain", "markdown")
 IMAGE_TYPES = ("image/jpeg", "image/png", "image/gif", "image/webp")
@@ -91,7 +98,9 @@ class PhotonClient:
     def __init__(self, credentials: dict[str, Any]):
         self.project_id = credentials["project_id"]
         self.api = Photon(
-            base_url=ORIGIN, headers={"Authorization": f"Bearer {credentials['api_key']}"}
+            base_url=ORIGIN,
+            headers={"Authorization": f"Bearer {credentials['api_key']}"},
+            user_agent=f"photon-dify-tool/{PLUGIN_VERSION}",
         )
 
     def call(

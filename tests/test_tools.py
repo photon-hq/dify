@@ -1,11 +1,14 @@
 import hashlib
 import json
+import re
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs
 from uuid import UUID
 
 import httpx
+import yaml
 from dify_plugin import DifyPluginEnv
 from dify_plugin.core.plugin_registration import PluginRegistration
 from dify_plugin.entities.tool import ToolRuntime
@@ -34,6 +37,9 @@ from fixtures import (
 from provider.client import MAX_ATTACHMENT_BYTES, MAX_IMAGE_BYTES, PhotonError
 from provider.photon import PhotonProvider
 
+VERSION = yaml.safe_load(Path("manifest.yaml").read_text())["version"]
+USER_AGENT = rf"^photon-dify-tool/{re.escape(VERSION)} photon-api-python/"
+
 
 class ToolTests(unittest.TestCase):
     @classmethod
@@ -61,6 +67,7 @@ class ToolTests(unittest.TestCase):
         self.assertTrue(request.url.path.startswith(f"/v1/projects/{PROJECT}/"))
         self.assertEqual(request.headers["Authorization"], "Bearer " + KEY)
         self.assertEqual(request.headers.get_list("Photon-Version"), ["2026-07-01"])
+        self.assertRegex(request.headers["User-Agent"], USER_AGENT)
         request.read()
         self.calls.append(request)
         self.assertTrue(self.responses, "Unexpected additional HTTP request")

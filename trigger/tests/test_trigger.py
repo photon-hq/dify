@@ -2,12 +2,15 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from uuid import UUID
 
 import httpx
+import yaml
 from dify_plugin import DifyPluginEnv
 from dify_plugin.core.plugin_registration import PluginRegistration
 from dify_plugin.entities.provider_config import CredentialType
@@ -37,6 +40,8 @@ from provider.photon_trigger import verify_signature
 from werkzeug import Request
 from werkzeug.test import EnvironBuilder
 
+VERSION = yaml.safe_load(Path("manifest.yaml").read_text())["version"]
+USER_AGENT = rf"^photon-dify-trigger/{re.escape(VERSION)} photon-api-python/"
 SUBSCRIPTION = Subscription(
     endpoint=ENDPOINT,
     parameters={},
@@ -84,6 +89,7 @@ class TriggerTests(unittest.TestCase):
         self.assertTrue(request.url.path.startswith(f"/v1/projects/{PROJECT}/webhooks/"))
         self.assertEqual(request.headers["Authorization"], "Bearer " + KEY)
         self.assertEqual(request.headers.get_list("Photon-Version"), ["2026-07-01"])
+        self.assertRegex(request.headers["User-Agent"], USER_AGENT)
         request.read()
         self.calls.append(request)
         self.assertTrue(self.responses, "Unexpected additional HTTP request")

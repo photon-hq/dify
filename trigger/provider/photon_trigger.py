@@ -8,6 +8,7 @@ import re
 import time
 import uuid
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 from dify_plugin.entities.provider_config import CredentialType
@@ -31,6 +32,11 @@ from werkzeug import Request, Response
 
 API_VERSION = "2026-07-01"
 ORIGIN = "https://api.photon.codes"
+PLUGIN_VERSION = re.search(
+    r"^version:\s*(\S+)",
+    (Path(__file__).resolve().parents[1] / "manifest.yaml").read_text(encoding="utf-8"),
+    re.MULTILINE,
+).group(1)
 EVENTS = {"message.received": "message_received"}
 TOLERANCE_SECONDS = 300
 INPUTS = {
@@ -67,7 +73,11 @@ def api_error_message(error: ApiError) -> str:
 
 def call(credentials: Mapping[str, Any], operation: str, **parts: Any) -> dict[str, Any]:
     """Run one Photon operation on the credentials' project and return its JSON."""
-    api = Photon(base_url=ORIGIN, headers={"Authorization": f"Bearer {credentials['api_key']}"})
+    api = Photon(
+        base_url=ORIGIN,
+        headers={"Authorization": f"Bearer {credentials['api_key']}"},
+        user_agent=f"photon-dify-trigger/{PLUGIN_VERSION}",
+    )
     path = {"projectId": credentials["project_id"], **parts.pop("path", {})}
     try:
         result = getattr(api.projects, operation)(

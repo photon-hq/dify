@@ -11,7 +11,7 @@ settings:
   placeholder:
     en_US: Photon API key
     zh_Hans: Photon API 密钥
-  url: https://photon.codes
+  url: https://photon.codes/?utm_source=dify&utm_medium=integration&utm_campaign=credential_setup
 - name: signing_secret
   type: secret-input
   required: false

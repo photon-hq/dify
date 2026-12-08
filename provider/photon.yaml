@@ -25,7 +25,7 @@ credentials_for_provider:
     placeholder:
       en_US: Photon API key
       zh_Hans: Photon API 密钥
-    url: https://photon.codes
+    url: https://photon.codes/?utm_source=dify&utm_medium=integration&utm_campaign=credential_setup
   project_id:
     type: text-input
     required: true
@@ -38,7 +38,7 @@ credentials_for_provider:
     placeholder:
       en_US: Photon project ID
       zh_Hans: Photon 项目 ID
-    url: https://photon.codes
+    url: https://photon.codes/?utm_source=dify&utm_medium=integration&utm_campaign=credential_setup
 tools:
 - tools/send_message.yaml
 - tools/list_spaces.yaml
