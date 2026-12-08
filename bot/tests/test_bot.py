@@ -13,7 +13,7 @@ from dify_plugin.core.entities.plugin.request import EndpointInvokeRequest
 from dify_plugin.core.plugin_executor import PluginExecutor
 from dify_plugin.core.plugin_registration import PluginRegistration
 from dify_plugin.core.runtime import Session
-from endpoints.photon_bot import verify_signature
+from endpoints.photon_bot import Reply, mentioned_ids, plan_reply, verify_signature
 from fixtures import (
     AGENT,
     APP,
@@ -24,13 +24,17 @@ from fixtures import (
     OTHER_CONVERSATION,
     OTHER_MESSAGE,
     OTHER_SPACE,
+    OTHER_THREAD,
+    PERSON,
     PROJECT,
     SECRET,
     SETTINGS,
     SPACE,
+    THREAD,
     VECTOR,
     answer,
     delivery,
+    message,
     sent,
     user,
 )
@@ -389,6 +393,216 @@ class BotTests(unittest.TestCase):
             self.stored(),
             {f"{APP}:{SPACE}": {"message_id": MESSAGE, "conversation_id": CONVERSATION}},
         )
+
+    def test_a_slack_channel_message_that_does_not_mention_the_agent_is_not_answered(self):
+        cases = {
+            "nobody mentioned": [],
+            "someone else mentioned": [PERSON],
+            "someone else mentioned, as an object": [{"id": PERSON}],
+        }
+        for name, mentions in cases.items():
+            with self.subTest(case=name):
+                payload = delivery(platform="slack", kind="group", mentions=mentions)
+                self.assertEqual(self.deliver(payload), (200, ""))
+        self.assertEqual((self.storage, self.app_calls, self.calls), ({}, [], []))
+
+    def test_a_slack_message_that_mentions_the_agent_is_answered_in_its_thread(self):
+        self.answers.extend([answer(), answer(conversation=OTHER_CONVERSATION)])
+        self.queue(sent())
+        self.queue(sent())
+        self.assertEqual(
+            self.deliver(delivery(platform="slack", kind="group", mentions=[AGENT])), (200, "")
+        )
+        reply_in_thread = delivery(
+            message_id=OTHER_MESSAGE,
+            platform="slack",
+            kind="group",
+            mentions=[PERSON, {"id": AGENT}],
+            parent=THREAD,
+        )
+        self.assertEqual(self.deliver(reply_in_thread), (200, ""))
+        self.assertEqual(
+            [json.loads(call.content)["parentMessageId"] for call in self.calls],
+            [MESSAGE, THREAD],
+        )
+        self.assertEqual(
+            json.loads(self.calls[1].content),
+            {
+                "spaceId": SPACE,
+                "senderId": AGENT,
+                "parentMessageId": THREAD,
+                "content": {"type": "text", "format": "plain", "text": "Hello from the app."},
+            },
+        )
+        self.assertEqual(self.calls[1].headers["Idempotency-Key"], f"{OTHER_MESSAGE}.reply")
+        self.assertEqual(
+            self.stored(),
+            {
+                f"{APP}:{SPACE}:{MESSAGE}": {
+                    "message_id": MESSAGE,
+                    "conversation_id": CONVERSATION,
+                },
+                f"{APP}:{SPACE}:{THREAD}": {
+                    "message_id": OTHER_MESSAGE,
+                    "conversation_id": OTHER_CONVERSATION,
+                },
+            },
+        )
+
+    def test_a_slack_direct_message_is_answered_without_a_mention_and_stays_flat(self):
+        self.answers.extend([answer(), answer(conversation=OTHER_CONVERSATION)])
+        self.queue(sent())
+        self.queue(sent())
+        self.assertEqual(
+            self.deliver(delivery(platform="slack", kind="direct", mentions=[])), (200, "")
+        )
+        in_thread = delivery(
+            message_id=OTHER_MESSAGE, platform="slack", kind="direct", mentions=[], parent=THREAD
+        )
+        self.assertEqual(self.deliver(in_thread), (200, ""))
+        self.assertEqual(len(self.app_calls), 2)
+        self.assertNotIn("parentMessageId", json.loads(self.calls[0].content))
+        self.assertEqual(json.loads(self.calls[1].content)["parentMessageId"], THREAD)
+        self.assertEqual(
+            self.stored(),
+            {
+                f"{APP}:{SPACE}": {"message_id": MESSAGE, "conversation_id": CONVERSATION},
+                f"{APP}:{SPACE}:{THREAD}": {
+                    "message_id": OTHER_MESSAGE,
+                    "conversation_id": OTHER_CONVERSATION,
+                },
+            },
+        )
+
+    def test_groups_on_platforms_without_mentions_are_answered_as_before(self):
+        self.answers.append(answer())
+        self.queue(sent())
+        self.assertEqual(self.deliver(delivery(platform="whatsapp", kind="group")), (200, ""))
+        self.assertEqual(len(self.app_calls), 1)
+        self.assertEqual(
+            self.stored(),
+            {f"{APP}:{SPACE}": {"message_id": MESSAGE, "conversation_id": CONVERSATION}},
+        )
+        self.assertNotIn("parentMessageId", json.loads(self.calls[0].content))
+
+    def test_two_slack_threads_in_one_channel_keep_separate_conversations(self):
+        self.answers.extend(
+            [answer(), answer(conversation=OTHER_CONVERSATION), answer("Third answer.")]
+        )
+        for _ in range(3):
+            self.queue(sent())
+        third = "pho_msg_00000000000000000000000004"
+        for message_id, parent in [
+            (MESSAGE, THREAD),
+            (OTHER_MESSAGE, OTHER_THREAD),
+            (third, THREAD),
+        ]:
+            payload = delivery(
+                message_id=message_id,
+                platform="slack",
+                kind="group",
+                mentions=[AGENT],
+                parent=parent,
+            )
+            self.assertEqual(self.deliver(payload), (200, ""))
+        self.assertEqual(
+            [call["conversation_id"] for call in self.app_calls], [None, None, CONVERSATION]
+        )
+        self.assertEqual(
+            self.stored(),
+            {
+                f"{APP}:{SPACE}:{THREAD}": {"message_id": third, "conversation_id": CONVERSATION},
+                f"{APP}:{SPACE}:{OTHER_THREAD}": {
+                    "message_id": OTHER_MESSAGE,
+                    "conversation_id": OTHER_CONVERSATION,
+                },
+            },
+        )
+        self.assertEqual(
+            [json.loads(call.content)["parentMessageId"] for call in self.calls],
+            [THREAD, OTHER_THREAD, THREAD],
+        )
+
+    def test_respond_to_all_answers_messages_that_do_not_mention_the_agent(self):
+        self.answers.append(answer())
+        self.queue(sent())
+        settings = {**SETTINGS, "respond_to": "all"}
+        payload = delivery(platform="slack", kind="group", mentions=[PERSON])
+        self.assertEqual(self.deliver(payload, settings=settings), (200, ""))
+        self.assertEqual(len(self.app_calls), 1)
+        self.assertEqual(json.loads(self.calls[0].content)["parentMessageId"], MESSAGE)
+
+
+class ReplyPlanTests(unittest.TestCase):
+    """The pure decision of whether and how a received message is answered."""
+
+    def test_mentions_are_read_defensively_from_the_content_and_its_parts(self):
+        cases = [
+            ({"type": "text", "text": "Hi"}, None),
+            ({"type": "text", "mentions": None}, None),
+            ({"type": "text", "mentions": []}, set()),
+            (
+                {"type": "text", "mentions": [AGENT, {"id": PERSON}, {"id": 1}, 2, None]},
+                {AGENT, PERSON},
+            ),
+            (
+                {
+                    "type": "group",
+                    "parts": [{"type": "text", "mentions": [AGENT]}, {"type": "attachment"}],
+                },
+                {AGENT},
+            ),
+            ({"type": "group", "mentions": [], "parts": [{"mentions": [PERSON]}]}, {PERSON}),
+            ({"type": "group", "parts": [{"type": "text"}]}, None),
+        ]
+        for content, expected in cases:
+            with self.subTest(content=content):
+                self.assertEqual(mentioned_ids(content), expected)
+
+    def test_who_is_answered_and_how(self):
+        group = {"platform": "slack", "kind": "group"}
+        cases = [
+            ("telegram direct", {}, "mentions", Reply(SPACE)),
+            ("whatsapp group", {"platform": "whatsapp", "kind": "group"}, "mentions", Reply(SPACE)),
+            ("email thread", {"platform": "email", "kind": "thread"}, "mentions", Reply(SPACE)),
+            ("slack unmentioned", {**group, "mentions": []}, "mentions", None),
+            ("slack, no setting", {**group, "mentions": []}, None, None),
+            ("slack, all", {**group, "mentions": []}, "all", Reply(f"{SPACE}:{MESSAGE}", MESSAGE)),
+            (
+                "slack mentioned, in a thread",
+                {**group, "mentions": [AGENT], "parent": THREAD},
+                "mentions",
+                Reply(f"{SPACE}:{THREAD}", THREAD),
+            ),
+            ("telegram, all", {}, "all", Reply(SPACE)),
+            (
+                "slack direct, top level",
+                {"platform": "slack", "mentions": []},
+                "mentions",
+                Reply(SPACE),
+            ),
+            (
+                "slack direct, in a thread",
+                {"platform": "slack", "mentions": [], "parent": THREAD},
+                "mentions",
+                Reply(f"{SPACE}:{THREAD}", THREAD),
+            ),
+            (
+                "slack channel, top-level mention",
+                {**group, "mentions": [AGENT]},
+                "mentions",
+                Reply(f"{SPACE}:{MESSAGE}", MESSAGE),
+            ),
+        ]
+        for name, fields, respond_to, expected in cases:
+            with self.subTest(case=name):
+                self.assertEqual(plan_reply(message(**fields), respond_to), expected)
+
+    def test_a_space_without_a_kind_counts_as_direct(self):
+        for space in [{"id": SPACE}, {"id": SPACE, "kind": None}]:
+            with self.subTest(space=space):
+                unmentioned = {**message(platform="slack", mentions=[]), "space": space}
+                self.assertEqual(plan_reply(unmentioned, "mentions"), Reply(SPACE))
 
 
 if __name__ == "__main__":

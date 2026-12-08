@@ -1,8 +1,8 @@
 # Photon Dify 插件
 
-通过 [Photon](https://photon.codes) 的消息 API（[API 参考](https://photon.codes/docs/beta/api-reference)），在 Dify 的 Workflow、Chatflow 和 Agent 中收发 iMessage、短信（SMS）、WhatsApp、WhatsApp Business、电子邮件和 Telegram 消息。
+通过 [Photon](https://photon.codes) 的消息 API（[API 参考](https://photon.codes/docs/beta/api-reference)），在 Dify 的 Workflow、Chatflow 和 Agent 中收发 iMessage、短信（SMS）、WhatsApp、WhatsApp Business、电子邮件、Telegram 和 Slack 消息。
 
-Photon 把会话称为 *space*。每个会话只属于一个渠道（`imessage`、`sms`、`whatsapp`、`whatsapp_business`、`email` 或 `telegram`），向会话发送的消息会走该渠道，所以同一套工具适用于所有渠道。
+Photon 把会话称为 *space*。每个会话只属于一个渠道（`imessage`、`sms`、`whatsapp`、`whatsapp_business`、`email`、`telegram` 或 `slack`），向会话发送的消息会走该渠道，所以同一套工具适用于所有渠道。
 
 ## 工具
 
@@ -14,7 +14,7 @@ Photon 把会话称为 *space*。每个会话只属于一个渠道（`imessage`�
 | `list_messages` | 按渠道、方向和创建时间查看消息，或查看单个会话的消息。 | [List Messages](https://photon.codes/docs/beta/api-reference/messages/list-messages) |
 | `get_message` | 获取一条消息及其发送者、内容和投递状态。 | [Get a Message](https://photon.codes/docs/beta/api-reference/messages/get-a-message) |
 | `get_user` | 获取一个用户的联系方式，以及它是 agent 用户（Photon 托管的号码或账号）还是普通联系人。 | [Get an User](https://photon.codes/docs/beta/api-reference/users/get-an-user) |
-| `create_or_get_user` | 返回一个渠道上某个电话号码或电子邮箱对应的用户，Photon 还没有时新建。 | [Create or get a User](https://photon.codes/docs/beta/api-reference/users/create-or-get-a-user) |
+| `create_or_get_user` | 返回一个渠道上某个电话号码、电子邮箱或 Slack 成员 ID 对应的用户，Photon 还没有时新建。 | [Create or get a User](https://photon.codes/docs/beta/api-reference/users/create-or-get-a-user) |
 | `get_attachment` | 获取附件的元数据，并以 Dify 文件返回附件本身。 | [Get attachment](https://photon.codes/docs/beta/api-reference/attachments/get-attachment)、[Download attachment](https://photon.codes/docs/beta/api-reference/attachments/download-attachment) |
 
 ## 配置

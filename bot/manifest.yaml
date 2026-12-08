@@ -6,8 +6,8 @@ label:
   en_US: Photon Bot
   zh_Hans: Photon 机器人
 description:
-  en_US: Answer messages on iMessage, SMS, WhatsApp, WhatsApp Business, email, and Telegram with a Dify chat app, through Photon.
-  zh_Hans: 通过 Photon，用 Dify 聊天应用回复 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件和 Telegram 上的消息。
+  en_US: Answer messages on iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, and Slack with a Dify chat app, through Photon.
+  zh_Hans: 通过 Photon，用 Dify 聊天应用回复 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件、Telegram 和 Slack 上的消息。
 icon: icon.svg
 icon_dark: icon-dark.svg
 resource:

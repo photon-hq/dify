@@ -21,6 +21,7 @@ from dify_plugin.errors.trigger import (
 )
 from dify_plugin.interfaces.trigger import EventRuntime
 from fixtures import (
+    AGENT,
     CREDENTIALS,
     DESTINATION,
     ENDPOINT,
@@ -342,6 +343,49 @@ class TriggerTests(unittest.TestCase):
         photo["data"]["object"]["content"] = {"type": "attachment", "attachmentId": "pho_att_1"}
         with self.assertRaises(EventIgnoreError):
             event.on_event(incoming, {"text_contains": "hi"}, photo)
+
+    def test_mentioned_only_skips_group_messages_that_do_not_mention_the_agent(self):
+        event = self.registration.get_trigger_event_handler(
+            "photon_trigger",
+            "message_received",
+            EventRuntime(
+                session=None, credential_type=CredentialType.API_KEY, subscription=SUBSCRIPTION
+            ),
+        )
+        body = json.dumps(delivery()).encode()
+        incoming = request(body, signed(body))
+
+        def received(platform="telegram", kind="direct", **content):
+            payload = delivery()
+            payload["data"]["object"]["platform"] = platform
+            payload["data"]["object"]["space"].update(platform=platform, kind=kind)
+            payload["data"]["object"]["content"].update(content)
+            return payload
+
+        started = {
+            "a direct message": received(),
+            "a Slack direct message": received("slack", mentions=[]),
+            "a group on a platform without mentions": received("whatsapp", "group"),
+            "a Slack message that mentions the agent": received(
+                "slack", "group", mentions=[PERSON, {"id": AGENT}]
+            ),
+            "a space without a kind": received("slack", None, mentions=[]),
+        }
+        for name, payload in started.items():
+            with self.subTest(case=name):
+                result = event.on_event(incoming, {"mentioned_only": True}, payload)
+                self.assertEqual(result.variables, payload["data"]["object"])
+        skipped = {
+            "nobody mentioned": received("slack", "group", mentions=[]),
+            "someone else mentioned": received("slack", "group", mentions=[PERSON, 1]),
+        }
+        for name, payload in skipped.items():
+            with self.subTest(case=name), self.assertRaises(EventIgnoreError):
+                event.on_event(incoming, {"mentioned_only": True}, payload)
+            with self.subTest(case=f"{name}, filter off"):
+                for parameters in [{}, {"mentioned_only": False}]:
+                    result = event.on_event(incoming, parameters, payload)
+                    self.assertEqual(result.variables, payload["data"]["object"])
 
     def test_refreshing_keeps_the_subscription(self):
         refreshed = self.constructor(CREDENTIALS).refresh_subscription(

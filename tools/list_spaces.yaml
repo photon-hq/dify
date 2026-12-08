@@ -6,9 +6,9 @@ identity:
     zh_Hans: 查看会话
 description:
   human:
-    en_US: List one page of spaces (conversations) across iMessage, SMS, WhatsApp, WhatsApp Business, email, and Telegram, optionally for one platform or participant. participantIds are user IDs; get_user shows each one's handle and whether it is the project's agent.
-    zh_Hans: 分页查看 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件和 Telegram 上的会话（space），可按单个渠道或参与者筛选。participantIds 是用户 ID，可用 get_user 查看每个用户的联系方式，以及是否为项目的 agent 用户。
-  llm: List one page of spaces (conversations) across iMessage, SMS, WhatsApp, WhatsApp Business, email, and Telegram, optionally for one platform or participant. participantIds are user IDs; get_user shows each one's handle and whether it is the project's agent.
+    en_US: List one page of spaces (conversations) across iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, and Slack, optionally for one platform or participant. participantIds are user IDs; get_user shows each one's handle and whether it is the project's agent.
+    zh_Hans: 分页查看 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件、Telegram 和 Slack 上的会话（space），可按单个渠道或参与者筛选。participantIds 是用户 ID，可用 get_user 查看每个用户的联系方式，以及是否为项目的 agent 用户。
+  llm: List one page of spaces (conversations) across iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, and Slack, optionally for one platform or participant. participantIds are user IDs; get_user shows each one's handle and whether it is the project's agent.
 parameters:
 - name: platform
   type: select
@@ -46,6 +46,10 @@ parameters:
     label:
       en_US: Telegram
       zh_Hans: Telegram
+  - value: slack
+    label:
+      en_US: Slack
+      zh_Hans: Slack
 - name: page_size
   type: number
   required: false
@@ -77,9 +81,9 @@ parameters:
     en_US: Participant handle
     zh_Hans: 参与者联系方式
   human_description:
-    en_US: Optional participant phone number or email address, for example +14155550123. Matching is case-insensitive.
-    zh_Hans: 可选的参与者电话号码或电子邮箱，例如 +14155550123。匹配时不区分大小写。
-  llm_description: Optional participant phone number or email address, for example +14155550123. Matching is case-insensitive.
+    en_US: Optional participant phone number, email address, or Slack member ID, for example +14155550123. Matching is case-insensitive.
+    zh_Hans: 可选的参与者电话号码、电子邮箱或 Slack 成员 ID，例如 +14155550123。匹配时不区分大小写。
+  llm_description: Optional participant phone number, email address, or Slack member ID, for example +14155550123. Matching is case-insensitive.
   form: llm
 - name: order
   type: select

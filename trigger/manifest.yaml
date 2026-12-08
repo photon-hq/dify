@@ -6,8 +6,8 @@ label:
   en_US: Photon Trigger
   zh_Hans: Photon 触发器
 description:
-  en_US: Start workflows when a message arrives over iMessage, SMS, WhatsApp, WhatsApp Business, email, or Telegram through Photon.
-  zh_Hans: 通过 Photon 在 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件或 Telegram 收到消息时启动工作流。
+  en_US: Start workflows when a message arrives over iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, or Slack through Photon.
+  zh_Hans: 通过 Photon 在 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件、Telegram 或 Slack 收到消息时启动工作流。
 icon: icon.svg
 icon_dark: icon-dark.svg
 resource:

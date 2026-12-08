@@ -1,8 +1,8 @@
 # Photon Bot for Dify
 
-Answer messages on iMessage, SMS, WhatsApp, WhatsApp Business, email, and Telegram with a Dify Chatflow or Chatbot app, through [Photon](https://photon.codes)'s messaging API ([API reference](https://photon.codes/docs/beta/api-reference)).
+Answer messages on iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, and Slack with a Dify Chatflow or Chatbot app, through [Photon](https://photon.codes)'s messaging API ([API reference](https://photon.codes/docs/beta/api-reference)).
 
-Photon calls a conversation a *space*. Each space belongs to one platform, and the project's own phone numbers, bots, and email accounts are its *agent* users. When the project receives a message, Photon delivers a signed `message.received` webhook to this plugin's endpoint. The plugin passes the message's text to the app selected in the endpoint's settings and sends the app's answer back into the same space, from the agent user that received the message. Each space keeps one Dify conversation, so the app answers with the space's earlier messages as context.
+Photon calls a conversation a *space*. Each space belongs to one platform, and the project's own phone numbers, bots, and email accounts are its *agent* users. When the project receives a message, Photon delivers a signed `message.received` webhook to this plugin's endpoint. The plugin passes the message's text to the app selected in the endpoint's settings and sends the app's answer back into the same space, from the agent user that received the message. Each space keeps one Dify conversation, so the app answers with the space's earlier messages as context. On Slack, each thread keeps its own conversation, and the answer is posted in the thread; top-level direct messages stay flat.
 
 ## Setup
 
@@ -15,6 +15,7 @@ Photon calls a conversation a *space*. Each space belongs to one platform, and t
 | `api_key` | Yes | The raw key, without `Bearer`. It sends the replies. |
 | `signing_secret` | No | Leave it empty until step 5. |
 | `app` | Yes | The Chatflow or Chatbot app that answers. Inputs set here are passed to the app with every message. |
+| `respond_to` | No | `mentions` (**Direct messages and mentions**, the default) or `all` (**All messages**). See [Group spaces and mentions](#group-spaces-and-mentions). |
 
 4. Copy the endpoint URL that Dify shows, ending in `/`, and create a webhook destination for it in the Photon project, subscribed to `message.received` with API version `2026-07-01`. Use the URL exactly as Dify shows it: Photon does not follow redirects. With Photon's [Create webhook destination](https://photon.codes/docs/beta/api-reference/webhook-destinations/create-webhook-destination):
 
@@ -72,7 +73,33 @@ with the idempotency key `pho_msg_A.reply`, derived from the received message, s
 
 - Only `message.received` deliveries with text content (`content.type: text`) are answered. Other events, other content (images, voice, reactions, and others), messages sent by one of the project's agents, and messages without `receivedBy` are acknowledged without an answer. Skipping the agents' messages keeps them from answering each other, and the reply is sent as `receivedBy`.
 - An app that answers with empty text sends nothing.
+- In group spaces, `respond_to` decides which messages are answered; see below.
 - Every delivery is checked against Photon's signature before anything else: the Standard Webhooks HMAC-SHA256 signature over the delivery's ID, timestamp, and body, with the timestamp within 5 minutes. A delivery that fails the check gets HTTP 401 and starts nothing.
+
+## Group spaces and mentions
+
+Platforms that report mentions, such as Slack, send `content.mentions`, the user IDs (`pho_usr_…`) a message mentions, on every message. With `respond_to` set to `mentions`, the default, a message is answered when any of these holds:
+
+- its space is direct (`space.kind` is `direct`, or the space has no kind);
+- its content has no `mentions`, because its platform does not report mentions. iMessage, SMS, WhatsApp, WhatsApp Business, email, and Telegram groups are therefore answered as before;
+- its `mentions` include the agent user that received it (`receivedBy.id`).
+
+Other messages, such as a Slack channel message that does not mention the agent, are acknowledged without an answer. With `respond_to` set to `all`, every text message from a person is answered, as before this setting existed.
+
+## Slack threads
+
+On Slack, a message's thread is its `parentMessageId`. A top-level message in a channel or other group space starts a thread with its own `id`; a top-level direct message (`space.kind` is `direct`, or the space has no kind) starts none, so direct messages stay flat. The plugin keeps one Dify conversation per thread, keyed by the space and the thread, so two threads in one channel never share a conversation. It sends the answer into the thread, with the thread as `parentMessageId`:
+
+```json
+{
+  "spaceId": "pho_spc_S",
+  "senderId": "pho_usr_B",
+  "parentMessageId": "pho_msg_T",
+  "content": {"type": "text", "format": "plain", "text": "<the app's answer>"}
+}
+```
+
+A top-level Slack direct message, and a message on any other platform, gets a reply without `parentMessageId`, in the one conversation its space keeps.
 
 ## Timing and retries
 
@@ -88,7 +115,7 @@ The plugin makes HTTPS requests to Photon at `api.photon.codes` to send the repl
 ## Limitations
 
 - Only text is answered, and replies are plain text.
-- The endpoint answers every text message its destination delivers, on every platform and line of the project.
+- The endpoint answers the text messages its destination delivers on every platform and line of the project, except group messages that `respond_to` skips.
 - Agent apps cannot answer. Dify 1.17.1 rejects the plugin's blocking call to an Agent app (`agent-chat`), and rejects apps of its newer Agent runtime (app mode `agent`) as `unexpected app type`. To use tools, add tool or Agent nodes to a Chatflow.
 - In Dify 1.17.1, if a space's conversation is deleted, a Chatbot app fails every later message in that space, because Dify cannot find the conversation; a Chatflow starts a new one.
 - If the destination's signing secret is rotated in Photon, save the new secret in the endpoint before the old one expires.

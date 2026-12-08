@@ -1,8 +1,8 @@
 # Photon for Dify
 
-Send and read messages on iMessage, SMS, WhatsApp, WhatsApp Business, email, and Telegram from Dify workflows, chatflows, and agents, through [Photon](https://photon.codes)'s messaging API ([API reference](https://photon.codes/docs/beta/api-reference)).
+Send and read messages on iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, and Slack from Dify workflows, chatflows, and agents, through [Photon](https://photon.codes)'s messaging API ([API reference](https://photon.codes/docs/beta/api-reference)).
 
-Photon calls a conversation a *space*. Each space belongs to one platform (`imessage`, `sms`, `whatsapp`, `whatsapp_business`, `email`, or `telegram`), and a message sent into a space goes out on that platform, so the same tools work for every channel.
+Photon calls a conversation a *space*. Each space belongs to one platform (`imessage`, `sms`, `whatsapp`, `whatsapp_business`, `email`, `telegram`, or `slack`), and a message sent into a space goes out on that platform, so the same tools work for every channel.
 
 ## Tools
 
@@ -14,7 +14,7 @@ Photon calls a conversation a *space*. Each space belongs to one platform (`imes
 | `list_messages` | Lists messages by platform, direction, and creation time, or one space's messages. | [List Messages](https://photon.codes/docs/beta/api-reference/messages/list-messages) |
 | `get_message` | Returns one message with its sender, content, and delivery status. | [Get a Message](https://photon.codes/docs/beta/api-reference/messages/get-a-message) |
 | `get_user` | Returns one user's handle, and whether it is an agent (a line or account Photon manages) or a person. | [Get an User](https://photon.codes/docs/beta/api-reference/users/get-an-user) |
-| `create_or_get_user` | Returns the user for a phone number or email address on one platform, creating it if Photon does not know it yet. | [Create or get a User](https://photon.codes/docs/beta/api-reference/users/create-or-get-a-user) |
+| `create_or_get_user` | Returns the user for a phone number, email address, or Slack member ID on one platform, creating it if Photon does not know it yet. | [Create or get a User](https://photon.codes/docs/beta/api-reference/users/create-or-get-a-user) |
 | `get_attachment` | Returns an attachment's metadata, and its file as a Dify file. | [Get attachment](https://photon.codes/docs/beta/api-reference/attachments/get-attachment), [Download attachment](https://photon.codes/docs/beta/api-reference/attachments/download-attachment) |
 
 ## Setup

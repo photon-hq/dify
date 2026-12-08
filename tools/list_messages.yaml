@@ -46,6 +46,10 @@ parameters:
     label:
       en_US: Telegram
       zh_Hans: Telegram
+  - value: slack
+    label:
+      en_US: Slack
+      zh_Hans: Slack
 - name: space_id
   type: string
   required: false
