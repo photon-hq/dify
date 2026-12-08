@@ -44,7 +44,7 @@ To reply in the same space, pass these to the Photon plugin's `send_message`:
 
 `receivedBy` is the project's agent user that received the message, so the reply comes from the same number, bot, or email account. Photon delivers a message again when a delivery times out or fails; a key made from the message's `id` keeps a repeated delivery from sending a second reply.
 
-On Slack, reply in the message's thread: also pass `parent_message_id`, the event's `parentMessageId` when it has one, and otherwise its `id`.
+On Slack, reply in the message's thread: also pass `parent_message_id`, the event's `parentMessageId` when it has one, and otherwise its `id`. To keep direct messages flat, leave it out for a top-level message in a direct space.
 
 The event has four optional parameters, set on the start node: **Platforms** (start only for the selected platforms; none selected means all), **Mentioned only**, **Text contains** (case-insensitive), and **Text regex**. A message that does not match is skipped and starts nothing; with **Text contains** set, a message without text is skipped.
 

@@ -73,7 +73,8 @@ def plan_reply(message: Mapping[str, Any], respond_to: str | None) -> Reply | No
 
     A human's text message to an agent is answered unless respond_to is "mentions" (the default)
     and the message is in a group space of a platform that reports mentions, without mentioning
-    the agent. On Slack, each thread is its own conversation and the reply goes into the thread.
+    the agent. On Slack, each thread is its own conversation and the reply goes into the thread;
+    top-level direct messages are not threaded.
     """
     if (
         message["content"]["type"] != "text"
@@ -82,13 +83,16 @@ def plan_reply(message: Mapping[str, Any], respond_to: str | None) -> Reply | No
     ):
         return None
     space = message.get("space") or {}
-    if respond_to != "all" and (space.get("kind") or "direct") != "direct":
+    direct = (space.get("kind") or "direct") == "direct"
+    if respond_to != "all" and not direct:
         mentioned = mentioned_ids(message["content"])
         if mentioned is not None and message["receivedBy"]["id"] not in mentioned:
             return None
     if message.get("platform") == "slack":
-        root = message.get("parentMessageId") or message["id"]
-        return Reply(f"{space['id']}:{root}", root)
+        # A top-level direct message stays flat; any other message is answered in its thread.
+        root = message.get("parentMessageId") or (None if direct else message["id"])
+        if root:
+            return Reply(f"{space['id']}:{root}", root)
     return Reply(space["id"])
 
 

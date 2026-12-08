@@ -2,7 +2,7 @@
 
 Answer messages on iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, and Slack with a Dify Chatflow or Chatbot app, through [Photon](https://photon.codes)'s messaging API ([API reference](https://photon.codes/docs/beta/api-reference)).
 
-Photon calls a conversation a *space*. Each space belongs to one platform, and the project's own phone numbers, bots, and email accounts are its *agent* users. When the project receives a message, Photon delivers a signed `message.received` webhook to this plugin's endpoint. The plugin passes the message's text to the app selected in the endpoint's settings and sends the app's answer back into the same space, from the agent user that received the message. Each space keeps one Dify conversation, so the app answers with the space's earlier messages as context. On Slack, each thread keeps its own conversation, and the answer is posted in the thread.
+Photon calls a conversation a *space*. Each space belongs to one platform, and the project's own phone numbers, bots, and email accounts are its *agent* users. When the project receives a message, Photon delivers a signed `message.received` webhook to this plugin's endpoint. The plugin passes the message's text to the app selected in the endpoint's settings and sends the app's answer back into the same space, from the agent user that received the message. Each space keeps one Dify conversation, so the app answers with the space's earlier messages as context. On Slack, each thread keeps its own conversation, and the answer is posted in the thread; top-level direct messages stay flat.
 
 ## Setup
 
@@ -88,7 +88,7 @@ Other messages, such as a Slack channel message that does not mention the agent,
 
 ## Slack threads
 
-On Slack, a message's thread is its `parentMessageId`, or the message's own `id` when it starts a thread. The plugin keeps one Dify conversation per thread, keyed by the space and the thread, so two threads in one channel never share a conversation. It sends the answer into the thread, with the thread as `parentMessageId`:
+On Slack, a message's thread is its `parentMessageId`. A top-level message in a channel or other group space starts a thread with its own `id`; a top-level direct message (`space.kind` is `direct`, or the space has no kind) starts none, so direct messages stay flat. The plugin keeps one Dify conversation per thread, keyed by the space and the thread, so two threads in one channel never share a conversation. It sends the answer into the thread, with the thread as `parentMessageId`:
 
 ```json
 {
@@ -99,7 +99,7 @@ On Slack, a message's thread is its `parentMessageId`, or the message's own `id`
 }
 ```
 
-On every other platform, the reply has no `parentMessageId`, and each space keeps one conversation.
+A top-level Slack direct message, and a message on any other platform, gets a reply without `parentMessageId`, in the one conversation its space keeps.
 
 ## Timing and retries
 

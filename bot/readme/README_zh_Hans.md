@@ -2,7 +2,7 @@
 
 通过 [Photon](https://photon.codes) 的消息 API（[API 参考](https://photon.codes/docs/beta/api-reference)），用 Dify 的 Chatflow 或聊天助手应用回复 iMessage、短信（SMS）、WhatsApp、WhatsApp Business、电子邮件、Telegram 和 Slack 上的消息。
 
-Photon 把会话称为 *space*。每个会话只属于一个渠道，项目自己的电话号码、机器人和邮箱账号是它的 *agent 用户*。项目收到消息时，Photon 会向本插件的 API 端点推送一条带签名的 `message.received` webhook。插件把消息的文字交给端点设置中选择的应用，再以收到这条消息的 agent 用户的身份，把应用的回答发回同一个会话。每个会话对应一个 Dify 对话，所以应用回答时会参考该会话之前的消息。在 Slack 上，每个话题（thread）各有自己的对话，回答会发到该话题中。
+Photon 把会话称为 *space*。每个会话只属于一个渠道，项目自己的电话号码、机器人和邮箱账号是它的 *agent 用户*。项目收到消息时，Photon 会向本插件的 API 端点推送一条带签名的 `message.received` webhook。插件把消息的文字交给端点设置中选择的应用，再以收到这条消息的 agent 用户的身份，把应用的回答发回同一个会话。每个会话对应一个 Dify 对话，所以应用回答时会参考该会话之前的消息。在 Slack 上，每个话题（thread）各有自己的对话，回答会发到该话题中；单聊中的顶层消息保持平铺。
 
 ## 配置
 
@@ -88,7 +88,7 @@ Photon 只向公网 HTTPS 地址推送。在自部署的 Dify 上，请把 `ENDP
 
 ## Slack 话题
 
-在 Slack 上，消息所在的话题是它的 `parentMessageId`；消息开启新话题时，则是它自己的 `id`。插件按会话和话题为每个话题保存一个 Dify 对话，所以同一频道中的两个话题不会共用对话。回答会以该话题作为 `parentMessageId` 发到话题中：
+在 Slack 上，消息所在的话题是它的 `parentMessageId`。频道等群组会话中的顶层消息以自己的 `id` 开启新话题；单聊中的顶层消息（`space.kind` 为 `direct`，或会话没有 kind）不开启话题，所以单聊保持平铺。插件按会话和话题为每个话题保存一个 Dify 对话，所以同一频道中的两个话题不会共用对话。回答会以该话题作为 `parentMessageId` 发到话题中：
 
 ```json
 {
@@ -99,7 +99,7 @@ Photon 只向公网 HTTPS 地址推送。在自部署的 Dify 上，请把 `ENDP
 }
 ```
 
-在其他渠道上，回复不带 `parentMessageId`，每个会话仍对应一个对话。
+Slack 单聊中的顶层消息以及其他渠道的消息，回复不带 `parentMessageId`，并使用该会话唯一的对话。
 
 ## 超时与重试
 

@@ -449,14 +449,30 @@ class BotTests(unittest.TestCase):
             },
         )
 
-    def test_a_slack_direct_message_is_answered_without_a_mention(self):
-        self.answers.append(answer())
+    def test_a_slack_direct_message_is_answered_without_a_mention_and_stays_flat(self):
+        self.answers.extend([answer(), answer(conversation=OTHER_CONVERSATION)])
+        self.queue(sent())
         self.queue(sent())
         self.assertEqual(
             self.deliver(delivery(platform="slack", kind="direct", mentions=[])), (200, "")
         )
-        self.assertEqual(len(self.app_calls), 1)
-        self.assertEqual(json.loads(self.calls[0].content)["parentMessageId"], MESSAGE)
+        in_thread = delivery(
+            message_id=OTHER_MESSAGE, platform="slack", kind="direct", mentions=[], parent=THREAD
+        )
+        self.assertEqual(self.deliver(in_thread), (200, ""))
+        self.assertEqual(len(self.app_calls), 2)
+        self.assertNotIn("parentMessageId", json.loads(self.calls[0].content))
+        self.assertEqual(json.loads(self.calls[1].content)["parentMessageId"], THREAD)
+        self.assertEqual(
+            self.stored(),
+            {
+                f"{APP}:{SPACE}": {"message_id": MESSAGE, "conversation_id": CONVERSATION},
+                f"{APP}:{SPACE}:{THREAD}": {
+                    "message_id": OTHER_MESSAGE,
+                    "conversation_id": OTHER_CONVERSATION,
+                },
+            },
+        )
 
     def test_groups_on_platforms_without_mentions_are_answered_as_before(self):
         self.answers.append(answer())
@@ -559,6 +575,24 @@ class ReplyPlanTests(unittest.TestCase):
                 Reply(f"{SPACE}:{THREAD}", THREAD),
             ),
             ("telegram, all", {}, "all", Reply(SPACE)),
+            (
+                "slack direct, top level",
+                {"platform": "slack", "mentions": []},
+                "mentions",
+                Reply(SPACE),
+            ),
+            (
+                "slack direct, in a thread",
+                {"platform": "slack", "mentions": [], "parent": THREAD},
+                "mentions",
+                Reply(f"{SPACE}:{THREAD}", THREAD),
+            ),
+            (
+                "slack channel, top-level mention",
+                {**group, "mentions": [AGENT]},
+                "mentions",
+                Reply(f"{SPACE}:{MESSAGE}", MESSAGE),
+            ),
         ]
         for name, fields, respond_to, expected in cases:
             with self.subTest(case=name):
@@ -568,9 +602,7 @@ class ReplyPlanTests(unittest.TestCase):
         for space in [{"id": SPACE}, {"id": SPACE, "kind": None}]:
             with self.subTest(space=space):
                 unmentioned = {**message(platform="slack", mentions=[]), "space": space}
-                self.assertEqual(
-                    plan_reply(unmentioned, "mentions"), Reply(f"{SPACE}:{MESSAGE}", MESSAGE)
-                )
+                self.assertEqual(plan_reply(unmentioned, "mentions"), Reply(SPACE))
 
 
 if __name__ == "__main__":
