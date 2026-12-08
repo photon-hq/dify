@@ -40,9 +40,22 @@ parameters:
     label:
       en_US: Telegram
       zh_Hans: Telegram
+  - value: slack
+    label:
+      en_US: Slack
+      zh_Hans: Slack
   description:
     en_US: Start only for messages on these platforms. Leave empty for all platforms.
     zh_Hans: 只处理这些渠道的消息；不选表示全部渠道。
+- name: mentioned_only
+  label:
+    en_US: Mentioned only
+    zh_Hans: 仅限提及
+  type: boolean
+  required: false
+  description:
+    en_US: Start only for messages addressed to the agent user that received them. In group spaces on platforms that report mentions, such as Slack, a message must mention that agent; messages in direct spaces, and on platforms that do not report mentions, always start.
+    zh_Hans: 只处理发给接收消息的 agent 用户的消息。在会报告提及的渠道（例如 Slack）的群组会话中，消息必须提及该 agent；单聊会话中的消息以及不报告提及的渠道的消息始终会处理。
 - name: text_contains
   label:
     en_US: Text contains
@@ -69,7 +82,7 @@ output_schema:
       description: The message ID (pho_msg_…).
     platform:
       type: string
-      description: imessage, sms, whatsapp, whatsapp_business, email, or telegram.
+      description: imessage, sms, whatsapp, whatsapp_business, email, telegram, or slack.
     space:
       type: object
       description: The space (conversation) the message arrived in.
@@ -118,7 +131,7 @@ output_schema:
           description: The attachment ID of an attachment message, for get_attachment.
     parentMessageId:
       type: string
-      description: The ID of the message this one replies to, when it is a reply.
+      description: The ID of the message this one replies to, when it is a reply. On Slack, the root of the message's thread.
     status:
       type: string
     timestamps:

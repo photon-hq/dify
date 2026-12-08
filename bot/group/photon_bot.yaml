@@ -30,5 +30,24 @@ settings:
   help:
     en_US: The Chatflow or Chatbot app that answers the messages.
     zh_Hans: 用来回复消息的 Chatflow 或聊天助手应用。
+- name: respond_to
+  type: select
+  required: false
+  default: mentions
+  options:
+  - value: mentions
+    label:
+      en_US: Direct messages and mentions
+      zh_Hans: 单聊和提及
+  - value: all
+    label:
+      en_US: All messages
+      zh_Hans: 全部消息
+  label:
+    en_US: Respond to
+    zh_Hans: 回复范围
+  help:
+    en_US: In group spaces on platforms that report mentions, such as Slack, Direct messages and mentions answers only messages that mention the agent user that received them; All messages answers every message. Direct spaces, and platforms that do not report mentions, are always answered.
+    zh_Hans: 在会报告提及的渠道（例如 Slack）的群组会话中，选择“单聊和提及”时只回复提及了接收消息的 agent 用户的消息；选择“全部消息”时回复所有消息。单聊会话以及不报告提及的渠道始终会回复。
 endpoints:
 - endpoints/photon_bot.yaml

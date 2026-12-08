@@ -6,9 +6,9 @@ identity:
     zh_Hans: 发送消息
 description:
   human:
-    en_US: Send one message into an existing space on iMessage, SMS, WhatsApp, WhatsApp Business, email, or Telegram; the space decides the channel. type text sends text; type attachment sends images, optionally with text in the same message. Photon decides what each channel accepts and returns an error code otherwise. Sending is asynchronous; dispatched is the usual result, and get_message shows delivery later.
-    zh_Hans: 向 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件或 Telegram 上的现有会话发送一条消息，渠道由会话决定。type 为 text 时发送文字；为 attachment 时发送图片，可在同一条消息里附带文字。各渠道接受什么内容由 Photon 决定，不接受时返回错误码。发送是异步的：结果通常是 dispatched，之后可用 get_message 查看投递情况。
-  llm: Send one message into an existing space on iMessage, SMS, WhatsApp, WhatsApp Business, email, or Telegram; the space decides the channel. type text sends text; type attachment sends images, optionally with text in the same message. Photon decides what each channel accepts and returns an error code otherwise. Sending is asynchronous; dispatched is the usual result, and get_message shows delivery later.
+    en_US: Send one message into an existing space on iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, or Slack; the space decides the channel. type text sends text; type attachment sends images, optionally with text in the same message. Photon decides what each channel accepts and returns an error code otherwise. Sending is asynchronous; dispatched is the usual result, and get_message shows delivery later.
+    zh_Hans: 向 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件、Telegram 或 Slack 上的现有会话发送一条消息，渠道由会话决定。type 为 text 时发送文字；为 attachment 时发送图片，可在同一条消息里附带文字。各渠道接受什么内容由 Photon 决定，不接受时返回错误码。发送是异步的：结果通常是 dispatched，之后可用 get_message 查看投递情况。
+  llm: Send one message into an existing space on iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, or Slack; the space decides the channel. type text sends text; type attachment sends images, optionally with text in the same message. Photon decides what each channel accepts and returns an error code otherwise. Sending is asynchronous; dispatched is the usual result, and get_message shows delivery later.
 parameters:
 - name: space_id
   type: string
@@ -101,9 +101,9 @@ parameters:
     en_US: Parent message ID
     zh_Hans: 被回复消息 ID
   human_description:
-    en_US: Optional message ID (pho_msg_) to reply to. Channels that do not support replies return an error code.
-    zh_Hans: 可选，指定要回复的消息 ID（pho_msg_）。不支持回复的渠道会返回错误码。
-  llm_description: Optional message ID (pho_msg_) to reply to. Channels that do not support replies return an error code.
+    en_US: Optional message ID (pho_msg_) to reply to. On Slack, pass the thread's root, a received message's parentMessageId or else its id, to reply in its thread. Channels that do not support replies return an error code.
+    zh_Hans: 可选，指定要回复的消息 ID（pho_msg_）。在 Slack 上，要在话题中回复，请传入话题的根消息：收到的消息的 parentMessageId，没有时用它的 id。不支持回复的渠道会返回错误码。
+  llm_description: Optional message ID (pho_msg_) to reply to. On Slack, pass the thread's root, a received message's parentMessageId or else its id, to reply in its thread. Channels that do not support replies return an error code.
   form: llm
 - name: email_subject
   type: string

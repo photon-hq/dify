@@ -6,8 +6,8 @@ label:
   en_US: Photon
   zh_Hans: Photon
 description:
-  en_US: Send text and images over iMessage, SMS, WhatsApp, WhatsApp Business, email, and Telegram, browse spaces and messages, and check delivery through Photon.
-  zh_Hans: 通过 Photon 在 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件和 Telegram 上发送文字和图片、查看会话与消息，并查询异步投递状态。
+  en_US: Send text and images over iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, and Slack, browse spaces and messages, and check delivery through Photon.
+  zh_Hans: 通过 Photon 在 iMessage、短信、WhatsApp、WhatsApp Business、电子邮件、Telegram 和 Slack 上发送文字和图片、查看会话与消息，并查询异步投递状态。
 icon: icon.svg
 icon_dark: icon-dark.svg
 resource:

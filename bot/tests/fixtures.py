@@ -8,6 +8,8 @@ PERSON = "pho_usr_00000000000000000000000002"
 MESSAGE = "pho_msg_00000000000000000000000001"
 OTHER_MESSAGE = "pho_msg_00000000000000000000000002"
 REPLY = "pho_msg_00000000000000000000000003"
+THREAD = "pho_msg_00000000000000000000000005"
+OTHER_THREAD = "pho_msg_00000000000000000000000006"
 APP = "00000000-0000-0000-0000-00000000000a"
 OTHER_APP = "00000000-0000-0000-0000-00000000000b"
 CONVERSATION = "00000000-0000-0000-0000-0000000000c1"
@@ -34,11 +36,11 @@ VECTOR = {
 }
 
 
-def user(user_id, kind, handle):
+def user(user_id, kind, handle, platform="telegram"):
     return {
         "id": user_id,
         "projectId": PROJECT,
-        "platform": "telegram",
+        "platform": platform,
         "kind": kind,
         "handle": handle,
         "details": {},
@@ -47,30 +49,47 @@ def user(user_id, kind, handle):
 
 
 def message(
-    message_id=MESSAGE, space=SPACE, text="Hi", content=None, sender=None, status="received"
+    message_id=MESSAGE,
+    space=SPACE,
+    text="Hi",
+    content=None,
+    sender=None,
+    status="received",
+    platform="telegram",
+    kind="direct",
+    mentions=None,
+    parent=None,
 ):
-    return {
+    """A Photon message; mentions, when given, is the content's mentions list, which platforms
+    that report mentions always send."""
+    content = content or {"type": "text", "format": "plain", "text": text}
+    if mentions is not None:
+        content = {**content, "mentions": mentions}
+    result = {
         "id": message_id,
         "projectId": PROJECT,
-        "platform": "telegram",
+        "platform": platform,
         "space": {
             "id": space,
             "projectId": PROJECT,
-            "platform": "telegram",
-            "kind": "direct",
+            "platform": platform,
+            "kind": kind,
             "participantIds": [AGENT, PERSON],
             "details": {},
             "metadata": {},
         },
-        "sentBy": sender or user(PERSON, "human", "100000001"),
-        "receivedBy": user(AGENT, "agent", "photon_test_bot"),
-        "content": content or {"type": "text", "format": "plain", "text": text},
+        "sentBy": sender or user(PERSON, "human", "100000001", platform),
+        "receivedBy": user(AGENT, "agent", "photon_test_bot", platform),
+        "content": content,
         "status": status,
         "timestamps": {"receivedAt": NOW},
         "metadata": {},
         "createdAt": NOW,
         "updatedAt": NOW,
     }
+    if parent:
+        result["parentMessageId"] = parent
+    return result
 
 
 def delivery(event_type="message.received", **fields):

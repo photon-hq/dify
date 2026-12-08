@@ -1,6 +1,6 @@
 # Photon Trigger for Dify
 
-Start Dify workflows when a message arrives over iMessage, SMS, WhatsApp, WhatsApp Business, email, or Telegram, through [Photon](https://photon.codes)'s messaging API ([API reference](https://photon.codes/docs/beta/api-reference)).
+Start Dify workflows when a message arrives over iMessage, SMS, WhatsApp, WhatsApp Business, email, Telegram, or Slack, through [Photon](https://photon.codes)'s messaging API ([API reference](https://photon.codes/docs/beta/api-reference)).
 
 Photon calls a conversation a *space*. Each space belongs to one platform, and the project's own phone numbers, bots, and email accounts are its *agent* users. When the project receives a message, Photon delivers a signed `message.received` webhook, and this plugin starts the workflows that use its event. To reply, use the [Photon plugin](https://github.com/photon-hq/dify)'s `send_message`.
 
@@ -44,7 +44,11 @@ To reply in the same space, pass these to the Photon plugin's `send_message`:
 
 `receivedBy` is the project's agent user that received the message, so the reply comes from the same number, bot, or email account. Photon delivers a message again when a delivery times out or fails; a key made from the message's `id` keeps a repeated delivery from sending a second reply.
 
-The event has three optional parameters, set on the start node: **Platforms** (start only for the selected platforms; none selected means all), **Text contains** (case-insensitive), and **Text regex**. A message that does not match is skipped and starts nothing; with **Text contains** set, a message without text is skipped.
+On Slack, reply in the message's thread: also pass `parent_message_id`, the event's `parentMessageId` when it has one, and otherwise its `id`.
+
+The event has four optional parameters, set on the start node: **Platforms** (start only for the selected platforms; none selected means all), **Mentioned only**, **Text contains** (case-insensitive), and **Text regex**. A message that does not match is skipped and starts nothing; with **Text contains** set, a message without text is skipped.
+
+**Mentioned only** skips group messages that do not mention the agent user that received them, on platforms that report mentions, such as Slack, which send the user IDs a message mentions as `content.mentions`. Messages in direct spaces, and on platforms that do not report mentions (iMessage, SMS, WhatsApp, WhatsApp Business, email, and Telegram), still start the workflow.
 
 Every delivery is checked against Photon's signature before a workflow starts: the Standard Webhooks HMAC-SHA256 signature over the delivery's ID, timestamp, and body, with the timestamp within 5 minutes. Deliveries that fail the check start nothing.
 
