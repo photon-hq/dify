@@ -58,7 +58,11 @@ def message(
             "projectId": PROJECT,
             "platform": "telegram",
             "kind": "direct",
+            "name": None,
+            "avatar": None,
+            "background": None,
             "participantIds": [AGENT, PERSON],
+            "reads": [],
             "details": {},
             "metadata": {},
         },
@@ -70,6 +74,7 @@ def message(
         "metadata": {},
         "createdAt": NOW,
         "updatedAt": NOW,
+        "deletedAt": None,
     }
 
 

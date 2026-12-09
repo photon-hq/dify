@@ -23,6 +23,13 @@ class CreateOrGetSpaceTool(Tool):
         body = {"platform": tool_parameters.get("platform"), "participantIds": participants}
         try:
             result = client.call("create_or_get_space", headers={"Idempotency-Key": key}, body=body)
+            if result is None:
+                raise PhotonError(
+                    "Photon accepted the space and is creating it in the background, so there is "
+                    "no space yet. Check list_spaces shortly (or subscribe to Photon's "
+                    "space.created webhook) to find it; repeating the same idempotency_key will "
+                    "keep returning accepted."
+                )
         except PhotonError as error:
             reason = str(error)
             if isinstance(error, UnknownOutcome):

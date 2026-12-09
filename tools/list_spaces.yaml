@@ -53,12 +53,13 @@ parameters:
     en_US: Page size
     zh_Hans: 每页数量
   human_description:
-    en_US: Default 20; Photon returns at most 100 per page.
-    zh_Hans: 默认 20；Photon 每页最多返回 100 条。
-  llm_description: Default 20; Photon returns at most 100 per page.
+    en_US: Default 20, at most 100 per page; a larger value is sent as 100.
+    zh_Hans: 默认 20，每页最多 100 条；更大的值按 100 发送。
+  llm_description: Default 20, at most 100 per page; a larger value is sent as 100.
   form: llm
   default: 20
   min: 1
+  max: 100
 - name: page_token
   type: string
   required: false
@@ -116,10 +117,20 @@ output_schema:
             type: string
           kind:
             type: string
+          name:
+            type: string
+          avatar:
+            type: object
+          background:
+            type: object
           participantIds:
             type: array
             items:
               type: string
+          reads:
+            type: array
+            items:
+              type: object
           metadata:
             type: object
           createdAt:

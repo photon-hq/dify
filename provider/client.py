@@ -35,6 +35,8 @@ IMAGE_TYPES = ("image/jpeg", "image/png", "image/gif", "image/webp")
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024
 DEFAULT_PAGE_SIZE = 20
+MAX_SPACES_PAGE_SIZE = 100
+MAX_MESSAGES_PAGE_SIZE = 200
 INPUTS = {
     "list_spaces": ListSpacesInput,
     "create_or_get_space": CreateOrGetSpaceInput,
@@ -112,7 +114,8 @@ class PhotonClient:
         headers: dict[str, str] | None = None,
         body: Any = None,
     ) -> Any:
-        """Run one Photon operation on this project; return its JSON, or bytes for a download."""
+        """Run one Photon operation on this project; return its JSON, bytes for a download, or
+        None when Photon answers without a body."""
         payload: dict[str, Any] = {"path": {"id": self.project_id, **(path or {})}}
         for name, value in (("query", query), ("headers", headers), ("body", body)):
             if value is not None:
@@ -135,7 +138,7 @@ class PhotonClient:
             ) from None
         except ClientError as error:
             raise UnknownOutcome(f"{error}.") from None
-        if isinstance(result, bytes):
+        if result is None or isinstance(result, bytes):
             return result
         # Photon's field names, such as an email address's from, not the client's Python names.
         return result.model_dump(mode="json", by_alias=True)
