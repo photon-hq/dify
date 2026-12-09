@@ -51,7 +51,7 @@ Send text, or images with optional text:
 - `parent_message_id` (reply) and `email_subject` are optional.
 - `type` and `format` are required and have no default. `format` is `plain`, which sends the text as written, or `markdown`, which is CommonMark with GFM tables and strikethrough. Photon renders Markdown with the channel's own formatting where the channel has it, for example on Telegram, and as readable plain text elsewhere; it rejects HTML in Markdown.
 - Photon decides what each channel accepts. When it rejects a send, the error keeps Photon's status, code and reason, for example `Photon API HTTP 422 (UNSUPPORTED_CONTENT): …`. Photon's [problem catalog](https://photon.codes/docs/beta/problems/catalog?utm_source=dify&utm_medium=integration&utm_campaign=readme) lists the codes.
-- Sending is asynchronous: the result is usually `dispatched`. Call `get_message` later: `delivered` confirms delivery, `accepted` means the channel took the message without confirming delivery (`acceptance.code` says why), and `failed` carries `failure`.
+- Sending is asynchronous: the result is usually `dispatched`. Call `get_message` later: `delivered` confirms delivery, `accepted` means the channel took the message without confirming delivery (`acceptance.code` says why), and `failed` carries `failure` (`failure.code` and `failure.detail` say why).
 - Reuse the same `idempotency_key` to retry a send safely. If you omit it, the plugin generates one and returns it in the result, and in the error if the send fails.
 
 To start a conversation with someone new, get their user with `create_or_get_user`, then a space with `create_or_get_space`, and send into that space:
@@ -61,12 +61,13 @@ To start a conversation with someone new, get their user with `create_or_get_use
 {"platform": "sms", "participant_ids": "pho_usr_<agent>,pho_usr_<person>"}
 ```
 
-- `participant_ids` must include one of the project's agents, the one that will send: the `receivedBy.id` of a message received on that line, or the user `create_or_get_user` returns for the line's own number (`kind: agent`). On iMessage, put the agent first. A new iMessage space needs one of the project's dedicated lines; a shared line only returns the existing direct space with a person assigned to the project on that line.
+- `participant_ids` must include one of the project's agents, the one that will send: the `receivedBy.id` of a message received on that line, or the user `create_or_get_user` returns for the line's own number (`kind: agent`). Their order does not matter: when several of the project's lines are participants, Photon uses the one created first. A new iMessage space needs one of the project's dedicated lines; a shared line only returns the existing direct space with a person assigned to the project on that line.
 - A known handle returns its existing user, and direct spaces and SMS groups with the same participants return the existing space. On email, each new `idempotency_key` starts a new thread.
+- Photon can accept a new space and create it in the background. The tool then fails with a message that says so; call it again later with the same `platform`, `participant_ids` and `idempotency_key` to get the space.
 
 Lists return Photon's page: `items`, and `nextPageToken` when there are more. To get the next page, pass it as `page_token` with the same filters. `page_size` defaults to 20 and goes up to 100 for `list_spaces` and 200 for `list_messages`; a larger value is sent as that limit. To list one space's messages, pass `space_id` with `perspective_user_id`, the project's agent user in that space; Photon then does not accept `platform`, `created_since` or `created_before`.
 
-Results are Photon's objects as the API returns them. A message has `id`, `platform`, `space`, `sentBy`, `receivedBy` when Photon records it, `content`, `parentMessageId`, `status`, `timestamps`, and `acceptance` or `failure` when they apply; a text message's text is `content.text`. Each top-level field of a result is also a named output variable.
+Results are Photon's objects as the API returns them. A message has `id`, `platform`, `space`, `sentBy`, `receivedBy` when Photon records it, `content`, `parentMessageId`, `status`, `timestamps`, `deletedAt`, which is set when the message was deleted (`list_messages` includes deleted messages), and `acceptance` or `failure` when they apply; a text message's text is `content.text`. Each top-level field of a result is also a named output variable.
 
 `get_attachment` returns the file as a Dify file output for workflows, for example for a vision model; in Agent apps the model cannot see the file. Files over 50 MB, Dify's default limit for plugin files, are not downloaded.
 

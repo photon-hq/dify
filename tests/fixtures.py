@@ -33,7 +33,11 @@ def chat(space=SPACE, platform="imessage"):
         "projectId": PROJECT,
         "platform": platform,
         "kind": "direct",
+        "name": None,
+        "avatar": None,
+        "background": None,
         "participantIds": [SENDER, OTHER_SENDER],
+        "reads": [],
         "details": {},
         "metadata": {},
         "createdAt": NOW,
@@ -140,6 +144,7 @@ def message(
         "metadata": {},
         "createdAt": NOW,
         "updatedAt": NOW,
+        "deletedAt": None,
         "status": status,
         "timestamps": {milestones[status]: NOW},
     }
@@ -152,8 +157,11 @@ def message(
         result["timestamps"]["dispatchedAt"] = NOW
     if status == "failed":
         result["failure"] = {
-            "code": "message_delivery_failed",
-            "message": "Synthetic delivery failure.",
+            "type": "https://photon.codes/docs/problems/message-delivery-failed",
+            "title": "Message Delivery Failed",
+            "status": 502,
+            "code": "MESSAGE_DELIVERY_FAILED",
+            "detail": "Synthetic delivery failure.",
             "confirmedRecipientCount": 0,
         }
     return result

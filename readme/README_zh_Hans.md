@@ -51,7 +51,7 @@ Photon 把会话称为 *space*。每个会话只属于一个渠道（`imessage`�
 - `parent_message_id`（回复）和 `email_subject` 是可选的。
 - `type` 和 `format` 都必填，没有默认值。`format` 取 `plain`（按原样发送文字）或 `markdown`，即 CommonMark，以及 GFM 的表格和删除线。渠道支持格式时（例如 Telegram），Photon 用该渠道自己的格式显示 Markdown，不支持时转成易读的纯文本；Markdown 中不能包含 HTML。
 - 各渠道接受什么内容由 Photon 决定。Photon 拒绝发送时，错误信息会保留 Photon 返回的状态码、错误码和原因，例如 `Photon API HTTP 422 (UNSUPPORTED_CONTENT): …`。各错误码见 Photon 的[错误码目录](https://photon.codes/docs/beta/problems/catalog?utm_source=dify&utm_medium=integration&utm_campaign=readme)。
-- 发送是异步的：结果通常是 `dispatched`。之后可调用 `get_message` 查看：`delivered` 表示已确认送达；`accepted` 表示渠道已接收但没有确认送达，原因见 `acceptance.code`；`failed` 时原因见 `failure`。
+- 发送是异步的：结果通常是 `dispatched`。之后可调用 `get_message` 查看：`delivered` 表示已确认送达；`accepted` 表示渠道已接收但没有确认送达，原因见 `acceptance.code`；`failed` 时原因见 `failure.code` 和 `failure.detail`。
 - 使用同一个 `idempotency_key` 可以安全地重试发送。省略时插件会生成一个，在结果中返回；发送失败时也会写在错误信息里。
 
 要与新的联系人发起会话，先用 `create_or_get_user` 获取对方的用户，再用 `create_or_get_space` 获取会话，然后向该会话发送：
@@ -61,12 +61,13 @@ Photon 把会话称为 *space*。每个会话只属于一个渠道（`imessage`�
 {"platform": "sms", "participant_ids": "pho_usr_<agent 用户>,pho_usr_<联系人>"}
 ```
 
-- `participant_ids` 必须包含负责发送的项目 agent 用户：该号码上收到的消息的 `receivedBy.id`，或用 `create_or_get_user` 查询该号码本身得到的用户（`kind: agent`）。在 iMessage 上，请把 agent 用户放在第一位。新建 iMessage 会话需要项目的专属号码；共享号码只会返回与已分配给本项目的联系人的已有单聊。
+- `participant_ids` 必须包含负责发送的项目 agent 用户：该号码上收到的消息的 `receivedBy.id`，或用 `create_or_get_user` 查询该号码本身得到的用户（`kind: agent`）。参与者顺序不限：有多个项目号码参与时，Photon 使用其中最早创建的那个。新建 iMessage 会话需要项目的专属号码；共享号码只会返回与已分配给本项目的联系人的已有单聊。
 - Photon 已有的联系方式会返回已有的用户；参与者相同的单聊和短信群聊会返回已有会话。电子邮件中，每个新的 `idempotency_key` 都会开启一个新线程。
+- Photon 也可能先接受新会话，再在后台创建。这时工具会报错并说明情况；稍后用相同的 `platform`、`participant_ids` 和 `idempotency_key` 再调用一次即可拿到会话。
 
 列表工具返回 Photon 的分页结果：`items`，还有更多结果时另有 `nextPageToken`。要获取下一页，把它作为 `page_token` 传入，其他筛选条件保持不变。`page_size` 默认为 20，`list_spaces` 最多 100，`list_messages` 最多 200；更大的值按该上限发送。要查看单个会话的消息，请同时传入 `space_id` 和 `perspective_user_id`（该会话中项目所属的 agent 用户）；此时 Photon 不接受 `platform`、`created_since` 和 `created_before`。
 
-结果就是 API 返回的 Photon 原始对象。消息包含 `id`、`platform`、`space`、`sentBy`、Photon 记录到的 `receivedBy`、`content`、`parentMessageId`、`status`、`timestamps`，以及适用时的 `acceptance` 或 `failure`；文字消息的正文在 `content.text`。结果的每个顶层字段都会同时作为同名输出变量。
+结果就是 API 返回的 Photon 原始对象。消息包含 `id`、`platform`、`space`、`sentBy`、Photon 记录到的 `receivedBy`、`content`、`parentMessageId`、`status`、`timestamps`、`deletedAt`（消息被删除后才有值；`list_messages` 也会返回已删除的消息），以及适用时的 `acceptance` 或 `failure`；文字消息的正文在 `content.text`。结果的每个顶层字段都会同时作为同名输出变量。
 
 `get_attachment` 以 Dify 文件输出返回附件，供工作流使用，例如传给视觉模型；在 Agent 应用里，模型看不到这个文件。超过 50 MB（Dify 对插件返回文件的默认上限）的文件不会下载。
 

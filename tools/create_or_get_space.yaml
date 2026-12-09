@@ -53,9 +53,9 @@ parameters:
     en_US: Participant IDs
     zh_Hans: 参与者 ID
   human_description:
-    en_US: Comma-separated Photon user IDs (pho_usr_…) on this platform, including one of the project's agents. On iMessage, put the agent first; a new space needs a dedicated line, and a shared line only returns the existing direct space with a person assigned to the project on it.
-    zh_Hans: 以英文逗号分隔的该渠道 Photon 用户 ID（pho_usr_…），其中须包含一个项目 agent 用户。在 iMessage 上，请把 agent 用户放在第一位；新建会话需要专属号码，共享号码只会返回与已分配给本项目的联系人的已有单聊。
-  llm_description: Comma-separated Photon user IDs (pho_usr_…) on this platform, including one of the project's agents. On iMessage, put the agent first; a new space needs a dedicated line, and a shared line only returns the existing direct space with a person assigned to the project on it.
+    en_US: Comma-separated Photon user IDs (pho_usr_…) on this platform, in any order, including one of the project's agents. On iMessage, a new space needs a dedicated line, and a shared line only returns the existing direct space with a person assigned to the project on it.
+    zh_Hans: 以英文逗号分隔的该渠道 Photon 用户 ID（pho_usr_…），顺序不限，其中须包含一个项目 agent 用户。在 iMessage 上，新建会话需要专属号码，共享号码只会返回与已分配给本项目的联系人的已有单聊。
+  llm_description: Comma-separated Photon user IDs (pho_usr_…) on this platform, in any order, including one of the project's agents. On iMessage, a new space needs a dedicated line, and a shared line only returns the existing direct space with a person assigned to the project on it.
   form: llm
 - name: idempotency_key
   type: string

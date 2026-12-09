@@ -688,6 +688,29 @@ class ToolTests(unittest.TestCase):
             "Reuse the same idempotency_key for any retry.",
         )
 
+    def test_create_or_get_space_accepted_for_later_says_to_call_again_with_the_key(self):
+        accepted = (
+            "Photon accepted the space and is creating it in the background, so there is no "
+            "space yet. Call create_or_get_space again later with the same platform, "
+            "participant_ids and idempotency_key to get it."
+        )
+        participants = f"{SENDER},{OTHER_SENDER}"
+        self.queue(b"", status=202)
+        error = self.fails(
+            "create_or_get_space", {"platform": "imessage", "participant_ids": participants}
+        )
+        self.assertEqual(
+            error,
+            f"{accepted} Generated idempotency_key: " + self.calls[-1].headers["Idempotency-Key"],
+        )
+        self.queue(b"", status=202)
+        error = self.fails(
+            "create_or_get_space",
+            {"platform": "imessage", "participant_ids": participants, "idempotency_key": "k1"},
+        )
+        self.assertEqual(error, accepted)
+        self.assertEqual(len(self.calls), 2)
+
     def test_get_attachment_returns_metadata_and_the_file(self):
         self.queue(attachment())
         self.queue(PNG, content_type="image/png")

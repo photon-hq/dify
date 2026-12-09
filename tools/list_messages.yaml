@@ -239,13 +239,24 @@ output_schema:
             properties:
               code:
                 type: string
-              message:
+              title:
                 type: string
+              detail:
+                type: string
+              remediation:
+                type: object
+                properties:
+                  action:
+                    type: string
+                  documentation:
+                    type: string
           metadata:
             type: object
           createdAt:
             type: string
           updatedAt:
+            type: string
+          deletedAt:
             type: string
     nextPageToken:
       type: string
