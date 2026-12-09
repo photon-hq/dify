@@ -688,11 +688,12 @@ class ToolTests(unittest.TestCase):
             "Reuse the same idempotency_key for any retry.",
         )
 
-    def test_create_or_get_space_accepted_for_later_says_to_call_again_with_the_key(self):
+    def test_create_or_get_space_accepted_for_later_explains_async_creation(self):
         accepted = (
             "Photon accepted the space and is creating it in the background, so there is no "
-            "space yet. Call create_or_get_space again later with the same platform, "
-            "participant_ids and idempotency_key to get it."
+            "space yet. Check list_spaces shortly (or subscribe to Photon's space.created "
+            "webhook) to find it; repeating the same idempotency_key will keep returning "
+            "accepted."
         )
         participants = f"{SENDER},{OTHER_SENDER}"
         self.queue(b"", status=202)

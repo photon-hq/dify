@@ -63,7 +63,7 @@ To start a conversation with someone new, get their user with `create_or_get_use
 
 - `participant_ids` must include one of the project's agents, the one that will send: the `receivedBy.id` of a message received on that line, or the user `create_or_get_user` returns for the line's own number (`kind: agent`). Their order does not matter: when several of the project's lines are participants, Photon uses the one created first. A new iMessage space needs one of the project's dedicated lines; a shared line only returns the existing direct space with a person assigned to the project on that line.
 - A known handle returns its existing user, and direct spaces and SMS groups with the same participants return the existing space. On email, each new `idempotency_key` starts a new thread.
-- Photon can accept a new space and create it in the background. The tool then fails with a message that says so; call it again later with the same `platform`, `participant_ids` and `idempotency_key` to get the space.
+- Photon can accept a new space and create it in the background. The tool then fails with a message that says so; check `list_spaces` shortly (or subscribe to Photon's `space.created` webhook) to find the space, since repeating the same `idempotency_key` keeps returning accepted.
 
 Lists return Photon's page: `items`, and `nextPageToken` when there are more. To get the next page, pass it as `page_token` with the same filters. `page_size` defaults to 20 and goes up to 100 for `list_spaces` and 200 for `list_messages`; a larger value is sent as that limit. To list one space's messages, pass `space_id` with `perspective_user_id`, the project's agent user in that space; Photon then does not accept `platform`, `created_since` or `created_before`.
 

@@ -26,8 +26,9 @@ class CreateOrGetSpaceTool(Tool):
             if result is None:
                 raise PhotonError(
                     "Photon accepted the space and is creating it in the background, so there is "
-                    "no space yet. Call create_or_get_space again later with the same platform, "
-                    "participant_ids and idempotency_key to get it."
+                    "no space yet. Check list_spaces shortly (or subscribe to Photon's "
+                    "space.created webhook) to find it; repeating the same idempotency_key will "
+                    "keep returning accepted."
                 )
         except PhotonError as error:
             reason = str(error)

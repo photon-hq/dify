@@ -97,6 +97,10 @@ output_schema:
     failure:
       type: object
       properties:
+        type:
+          type: string
+        status:
+          type: number
         code:
           type: string
         title:

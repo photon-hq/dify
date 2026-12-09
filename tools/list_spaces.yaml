@@ -117,10 +117,20 @@ output_schema:
             type: string
           kind:
             type: string
+          name:
+            type: string
+          avatar:
+            type: object
+          background:
+            type: object
           participantIds:
             type: array
             items:
               type: string
+          reads:
+            type: array
+            items:
+              type: object
           metadata:
             type: object
           createdAt:
