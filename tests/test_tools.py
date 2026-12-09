@@ -533,6 +533,11 @@ class ToolTests(unittest.TestCase):
         )
         self.assertEqual(self.query(), {"pageSize": "20"})
 
+    def test_list_spaces_sends_a_larger_page_size_as_photons_limit(self):
+        self.queue({"items": []})
+        self.assertEqual(self.invoke("list_spaces", {"page_size": 500}), {"items": []})
+        self.assertEqual(self.query(), {"pageSize": "100"})
+
     def test_list_messages_passes_filters_and_returns_photons_page(self):
         page = {
             "items": [message(space=SPACE), message("delivered", space=OTHER_SPACE)],
@@ -568,6 +573,11 @@ class ToolTests(unittest.TestCase):
             self.query(), {"pageSize": "20", "spaceId": SPACE, "perspectiveUserId": SENDER}
         )
         self.assertEqual([item["status"] for item in result["items"]], ["dispatched", "received"])
+
+    def test_list_messages_sends_a_larger_page_size_as_photons_limit(self):
+        self.queue({"items": []})
+        self.assertEqual(self.invoke("list_messages", {"page_size": 1000}), {"items": []})
+        self.assertEqual(self.query(), {"pageSize": "200"})
 
     def test_get_message_returns_photons_message_with_status_and_reasons(self):
         for status in ["failed", "accepted", "delivered"]:

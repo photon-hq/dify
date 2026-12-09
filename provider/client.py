@@ -35,6 +35,8 @@ IMAGE_TYPES = ("image/jpeg", "image/png", "image/gif", "image/webp")
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024
 DEFAULT_PAGE_SIZE = 20
+MAX_SPACES_PAGE_SIZE = 100
+MAX_MESSAGES_PAGE_SIZE = 200
 INPUTS = {
     "list_spaces": ListSpacesInput,
     "create_or_get_space": CreateOrGetSpaceInput,
