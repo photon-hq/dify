@@ -21,16 +21,16 @@ from dify_plugin.errors.trigger import (
     UnsubscribeError,
 )
 from dify_plugin.interfaces.trigger import Trigger, TriggerSubscriptionConstructor
-from photon_api import ApiError, Photon, TransportError
+from photon_api import ApiError, ApiVersionError, TransportError
 from photon_api import PhotonError as ClientError
-from photon_api.rpc_generated import (
+from photon_api.v2026_07_01 import API_VERSION, Photon
+from photon_api.v2026_07_01.rpc_generated import (
     CreateWebhookDestinationInput,
     DeleteWebhookDestinationInput,
     ListWebhookDestinationsInput,
 )
 from werkzeug import Request, Response
 
-API_VERSION = "2026-07-01"
 ORIGIN = "https://api.photon.codes"
 PLUGIN_VERSION = re.search(
     r"^version:\s*(\S+)",
@@ -85,6 +85,8 @@ def call(credentials: Mapping[str, Any], operation: str, **parts: Any) -> dict[s
         )
     except ApiError as error:
         raise PhotonError(api_error_message(error)) from None
+    except ApiVersionError as error:
+        raise PhotonError(api_error_message(error.origin.error)) from None
     except TransportError:
         raise PhotonError(f"Cannot reach Photon at {ORIGIN}, or the request timed out.") from None
     except ClientError as error:
