@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from dify_plugin import Endpoint
-from photon_api import Photon
-from photon_api.rpc_generated import SendMessageInput
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import SendMessageInput
 from werkzeug import Request, Response
 
 ORIGIN = "https://api.photon.codes"

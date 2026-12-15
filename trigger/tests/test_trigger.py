@@ -220,6 +220,21 @@ class TriggerTests(unittest.TestCase):
             str(raised.exception), "Photon API HTTP 401 (UNAUTHORIZED): Invalid API key"
         )
 
+    def test_validation_passes_on_a_rejected_api_date(self):
+        self.problem(
+            410,
+            "RETIRED_API_VERSION",
+            title="Retired API Version",
+            detail="API version 2026-07-01 is retired",
+            supportedVersions=["2027-01-01"],
+        )
+        with self.assertRaises(TriggerProviderCredentialValidationError) as raised:
+            self.constructor().validate_api_key(CREDENTIALS)
+        self.assertEqual(
+            str(raised.exception),
+            "Photon API HTTP 410 (RETIRED_API_VERSION): API version 2026-07-01 is retired",
+        )
+
     def test_subscribing_creates_a_destination_for_the_endpoint_and_keeps_its_secret(self):
         self.queue({"destination": destination(), "signingSecret": SECRET}, status=201)
         subscription = self.constructor(CREDENTIALS).create_subscription(

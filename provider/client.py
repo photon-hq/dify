@@ -7,9 +7,10 @@ from typing import Any
 
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
-from photon_api import ApiError, Photon, TransportError, UploadFile
+from photon_api import ApiError, ApiVersionError, TransportError, UploadFile
 from photon_api import PhotonError as ClientError
-from photon_api.rpc_generated import (
+from photon_api.v2026_07_01 import Photon
+from photon_api.v2026_07_01.rpc_generated import (
     CreateOrGetSpaceInput,
     CreateOrGetUserInput,
     DownloadAttachmentInput,
@@ -132,6 +133,8 @@ class PhotonClient:
             raise PhotonError(f"Invalid input for Photon: {fields}") from None
         except ApiError as error:
             raise PhotonError(api_error_message(error)) from None
+        except ApiVersionError as error:
+            raise PhotonError(api_error_message(error.origin.error)) from None
         except TransportError:
             raise UnknownOutcome(
                 f"Cannot reach Photon at {ORIGIN}, or the request timed out."

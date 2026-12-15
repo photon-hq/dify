@@ -447,6 +447,40 @@ class ToolTests(unittest.TestCase):
         self.queue(b"", status=500, content_type="text/plain")
         self.assertEqual(self.fails("get_message", {"message_id": MESSAGE}), "Photon API HTTP 500.")
 
+    def test_a_rejected_api_date_is_reported_like_other_photon_errors(self):
+        self.problem(
+            410,
+            "RETIRED_API_VERSION",
+            title="Retired API Version",
+            detail="API version 2026-07-01 is retired",
+            supportedVersions=["2027-01-01"],
+        )
+        error = self.fails(
+            "send_message",
+            {
+                "space_id": SPACE,
+                "sender_id": SENDER,
+                "type": "text",
+                "format": "plain",
+                "text": "Hi",
+            },
+        )
+        self.assertRegex(
+            error,
+            r"^Photon API HTTP 410 \(RETIRED_API_VERSION\): API version 2026-07-01 is retired "
+            r"Generated idempotency_key: [0-9a-f-]{36}$",
+        )
+        self.problem(
+            400,
+            "INVALID_API_VERSION",
+            title="Invalid API Version",
+            supportedVersions=["2026-07-01"],
+        )
+        self.assertEqual(
+            self.fails("get_message", {"message_id": MESSAGE}),
+            "Photon API HTTP 400 (INVALID_API_VERSION): Invalid API Version",
+        )
+
     def test_retries_reuse_the_idempotency_key_and_unreachable_photon_is_reported(self):
         self.problem(503, title="Service Unavailable")
         self.queue(message(), status=202)
