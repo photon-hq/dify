@@ -83,7 +83,7 @@ def delivery(event_type="message.received"):
 
 def destination(**fields):
     return {
-        "destinationId": DESTINATION,
+        "id": DESTINATION,
         "projectId": PROJECT,
         "name": "Dify",
         "description": None,
