@@ -176,7 +176,7 @@ class PhotonSubscriptionConstructor(TriggerSubscriptionConstructor):
             )
         except PhotonError as error:
             raise SubscriptionError(str(error), error_code="CREATE_DESTINATION_FAILED") from None
-        destination_id = created["destination"]["destinationId"]
+        destination_id = created["id"]
         if not created["signingSecret"]:
             raise SubscriptionError(
                 discard_destination(credentials, destination_id),

@@ -198,11 +198,11 @@ class TriggerTests(unittest.TestCase):
         self.assertEqual(dispatched.response.status_code, 200)
 
     def test_validation_and_subscriptions_call_api_photon_codes(self):
-        self.queue({"destinations": []})
+        self.queue({"destinations": [destination()]})
         self.constructor().validate_api_key(CREDENTIALS)
         self.assertEqual(self.calls[-1].method, "GET")
         self.assertEqual(self.calls[-1].url.params["pageSize"], "1")
-        self.queue({"destination": destination(), "signingSecret": SECRET}, status=201)
+        self.queue(destination(signingSecret=SECRET), status=201)
         self.constructor(CREDENTIALS).create_subscription(
             ENDPOINT, {}, CREDENTIALS, CredentialType.API_KEY
         )
@@ -236,7 +236,7 @@ class TriggerTests(unittest.TestCase):
         )
 
     def test_subscribing_creates_a_destination_for_the_endpoint_and_keeps_its_secret(self):
-        self.queue({"destination": destination(), "signingSecret": SECRET}, status=201)
+        self.queue(destination(signingSecret=SECRET), status=201)
         subscription = self.constructor(CREDENTIALS).create_subscription(
             ENDPOINT, {}, CREDENTIALS, CredentialType.API_KEY
         )
@@ -278,7 +278,7 @@ class TriggerTests(unittest.TestCase):
 
     def test_a_replayed_creation_without_its_secret_deletes_the_destination(self):
         self.problem(503, "SERVICE_UNAVAILABLE", detail="Try again")
-        self.queue({"destination": destination(), "signingSecret": None}, status=201)
+        self.queue(destination(signingSecret=None), status=201)
         self.queue(destination(deletedAt="2026-10-22T00:01:00.000Z"))
         with self.assertRaises(SubscriptionError) as raised:
             self.constructor(CREDENTIALS).create_subscription(
@@ -297,7 +297,7 @@ class TriggerTests(unittest.TestCase):
         )
 
     def test_a_destination_without_its_secret_that_cannot_be_deleted_is_named(self):
-        self.queue({"destination": destination(), "signingSecret": None}, status=201)
+        self.queue(destination(signingSecret=None), status=201)
         self.problem(403, "FORBIDDEN", detail="Missing permission")
         with self.assertRaises(SubscriptionError) as raised:
             self.constructor(CREDENTIALS).create_subscription(
